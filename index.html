@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistente de Faturamento — COR Clínica de Olhos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --orange:#e67e22; --blue:#2980b9; --red:#c0392b; --green:#27ae60; --purple:#8e44ad;
+  --dark:#1a1a2e; --bg:#f5f5f7; --card:#fff; --border:#e4e4e4; --text:#333; --muted:#888;
+  --sidebar-w: 420px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ===== TOP NAV ===== */
+.topnav{background:var(--dark);padding:0 24px;display:flex;align-items:center;height:56px;position:sticky;top:0;z-index:200;gap:20px;}
+.topnav .logo{font-size:16px;font-weight:700;color:#fff;white-space:nowrap;}
+.topnav .logo span{color:var(--orange);}
+.nav-tabs{display:flex;gap:4px;margin-left:24px;}
+.nav-tab{padding:8px 20px;border:none;background:transparent;color:rgba(255,255,255,.5);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:8px 8px 0 0;transition:.15s;}
+.nav-tab:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.05);}
+.nav-tab.active{color:#fff;background:rgba(255,255,255,.1);}
+.nav-tab .tab-icon{margin-right:6px;}
+.nav-tab .badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;}
+
+/* ===== PAGES ===== */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ===== SEARCH PAGE ===== */
+.search-bar{background:var(--dark);padding:0 24px 16px;position:sticky;top:56px;z-index:150;}
+.search-bar-inner{max-width:1100px;margin:0 auto;position:relative;}
+.search-bar input{width:100%;padding:14px 18px 14px 48px;border:2px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-family:inherit;font-size:15px;font-weight:500;outline:none;transition:.2s;}
+.search-bar input::placeholder{color:rgba(255,255,255,.3);}
+.search-bar input:focus{border-color:var(--orange);background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(230,126,34,.12);}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.35;}
+
+.filters{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.fbtn{padding:6px 14px;border:1.5px solid rgba(255,255,255,.12);border-radius:18px;background:transparent;color:rgba(255,255,255,.5);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:.15s;}
+.fbtn:hover{border-color:rgba(255,255,255,.25);color:#fff;}
+.fbtn.on{color:#fff;}
+.fbtn.on[data-f="all"]{background:var(--orange);border-color:var(--orange);}
+.fbtn.on[data-f="consulta"]{background:var(--orange);border-color:var(--orange);}
+.fbtn.on[data-f="sadt"]{background:var(--blue);border-color:var(--blue);}
+.fbtn.on[data-f="laser"]{background:var(--purple);border-color:var(--purple);}
+.fbtn.on[data-f="cirurgia"]{background:var(--red);border-color:var(--red);}
+.fbtn.on[data-f="cid"]{background:var(--green);border-color:var(--green);}
+
+.main-area{max-width:1100px;margin:0 auto;padding:12px 24px 60px;}
+.stats{font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;}
+.stats b{color:var(--text);}
+
+/* Result cards */
+.rcard{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;transition:.15s;cursor:pointer;}
+.rcard:hover{border-color:#c0c0c0;box-shadow:0 2px 12px rgba(0,0,0,.05);transform:translateY(-1px);}
+.rcard.selected{border-color:var(--orange);box-shadow:0 0 0 3px rgba(230,126,34,.1);}
+
+.tbadge{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;text-align:center;min-width:72px;}
+.tbadge.consulta{background:#fef5ed;color:var(--orange);}.tbadge.sadt{background:#ebf5fb;color:var(--blue);}
+.tbadge.cirurgia{background:#fdedec;color:var(--red);}.tbadge.laser{background:#f4ecf7;color:var(--purple);}
+.tbadge.cid{background:#eafaf1;color:var(--green);}
+
+.rcontent .code{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;margin-bottom:3px;display:inline-block;}
+.rcontent .code.consulta{color:var(--orange);}.rcontent .code.sadt{color:var(--blue);}
+.rcontent .code.cirurgia{color:var(--red);}.rcontent .code.laser{color:var(--purple);}
+.rcontent .code.cid{color:var(--green);}
+.rcontent h3{font-size:14px;font-weight:600;color:var(--dark);line-height:1.3;margin-bottom:3px;}
+.rcontent .obs{font-size:12px;color:var(--muted);line-height:1.35;}
+.rtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+.rtag{padding:2px 8px;border-radius:5px;font-size:10px;font-weight:500;}
+.rtag.ay{background:#fdedec;color:var(--red);font-weight:600;}.rtag.an{background:#eafaf1;color:var(--green);}
+.rtag.bi{background:#f0f0ff;color:#5b5bbd;}.rtag.gu{background:#fff3e0;color:#e65100;}
+
+.go-btn{padding:8px 14px;border:1.5px solid var(--orange);border-radius:8px;background:#fff;color:var(--orange);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;}
+.go-btn:hover{background:var(--orange);color:#fff;}
+
+mark{background:rgba(230,126,34,.15);color:inherit;padding:1px 2px;border-radius:2px;}
+
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty .icon{font-size:42px;margin-bottom:12px;opacity:.3;}
+.empty h3{font-size:16px;color:var(--text);margin-bottom:6px;}
+.empty p{font-size:13px;}
+
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:16px;}
+.tip-c{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.4;}
+.tip-c strong{color:var(--dark);}.tip-c .tl{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:4px;}
+
+/* ===== SIDEBAR (PASSO A PASSO) ===== */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:300;animation:fadeIn .2s;}
+.sidebar-overlay.open{display:block;}
+.sidebar{position:fixed;top:0;right:-480px;width:min(var(--sidebar-w),92vw);height:100vh;background:#fff;z-index:301;transition:right .3s cubic-bezier(.4,0,.2,1);overflow-y:auto;box-shadow:-4px 0 30px rgba(0,0,0,.12);}
+.sidebar.open{right:0;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.sb-header{position:sticky;top:0;background:#fff;z-index:10;padding:16px 20px;border-bottom:1.5px solid var(--border);}
+.sb-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;background:#f5f5f5;border-radius:8px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.sb-close:hover{background:#eee;}
+.sb-header .sb-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;}
+.sb-header .sb-code{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;margin-bottom:2px;}
+.sb-header .sb-name{font-size:14px;font-weight:600;color:var(--dark);}
+.sb-header .sb-guia{font-size:12px;color:var(--muted);margin-top:4px;}
+
+.sb-body{padding:16px 20px 80px;}
+
+.sb-section{margin-bottom:20px;}
+.sb-section h4{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border);}
+.sb-section h4.orange{color:var(--orange);border-color:var(--orange);}
+.sb-section h4.blue{color:var(--blue);border-color:var(--blue);}
+.sb-section h4.red{color:var(--red);border-color:var(--red);}
+.sb-section h4.green{color:var(--green);border-color:var(--green);}
+
+/* Checklist */
+.check-item{display:flex;gap:10px;padding:10px 12px;border-radius:8px;margin-bottom:6px;transition:.15s;cursor:pointer;user-select:none;}
+.check-item:hover{background:#fafafa;}
+.check-item.done{background:#f0faf4;}
+.check-item.done .check-text{color:var(--muted);text-decoration:line-through;}
+
+.check-box{flex-shrink:0;width:22px;height:22px;border:2px solid #ccc;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:.15s;margin-top:1px;}
+.check-item.done .check-box{background:var(--green);border-color:var(--green);color:#fff;font-size:12px;font-weight:700;}
+
+.check-text{font-size:13px;line-height:1.4;}
+.check-text strong{color:var(--dark);}
+.check-text .detail{display:block;font-size:11px;color:var(--muted);margin-top:2px;}
+
+.sb-alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:12px;line-height:1.4;}
+.sb-alert.danger{background:#fdedec;border-left:3px solid var(--red);color:#7c2d12;}
+.sb-alert.info{background:#ebf5fb;border-left:3px solid var(--blue);color:#1a4971;}
+.sb-alert.warn{background:#fff8e1;border-left:3px solid #f39c12;color:#7c5e00;}
+
+.sb-progress{display:flex;align-items:center;gap:8px;padding:8px 0 12px;}
+.sb-pbar{flex:1;height:6px;background:#eee;border-radius:3px;overflow:hidden;}
+.sb-pbar-fill{height:100%;background:var(--green);border-radius:3px;transition:width .3s;}
+.sb-pct{font-size:12px;font-weight:600;color:var(--green);}
+
+.copy-code-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1.5px solid var(--border);border-radius:8px;background:#fafafa;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;margin-top:6px;}
+.copy-code-btn:hover{border-color:var(--orange);background:#fef5ed;}
+.copy-code-btn.copied{border-color:var(--green);background:#eafaf1;color:var(--green);}
+
+/* ===== CALENDAR PAGE ===== */
+.cal-page{max-width:900px;margin:0 auto;padding:24px;}
+.cal-page h2{font-size:20px;font-weight:700;margin-bottom:4px;}
+.cal-page .cal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.cal-alert{padding:14px 18px;border-radius:12px;background:#fdedec;border:1.5px solid #f5c6cb;margin-bottom:20px;font-size:14px;font-weight:600;color:var(--red);}
+.cal-alert .date{font-size:18px;}
+
+.cal-month{margin-bottom:16px;}
+.cal-month-name{font-size:14px;font-weight:700;color:var(--orange);padding:8px 14px;background:#fef5ed;border-radius:8px 8px 0 0;border:1.5px solid #f0e0c8;border-bottom:none;}
+.cal-table{width:100%;border-collapse:collapse;}
+.cal-table th{padding:8px 12px;background:#2e7d32;color:#fff;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;text-align:center;}
+.cal-table td{padding:8px 12px;border:1px solid var(--border);font-size:13px;text-align:center;}
+.cal-table tr:nth-child(even) td{background:#fafafa;}
+.cal-table tr.next{background:#fff3e0 !important;}
+.cal-table tr.next td{background:#fff3e0;font-weight:700;color:var(--orange);}
+.cal-table tr.past td{color:#bbb;}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:700px){
+  .rcard{grid-template-columns:1fr;gap:8px;}
+  .tbadge{justify-self:start;}
+  .go-btn{justify-self:start;}
+  .nav-tabs{margin-left:8px;gap:2px;}
+  .nav-tab{padding:6px 12px;font-size:12px;}
+  .nav-tab .tab-icon{margin-right:3px;}
+  .tips-grid{grid-template-columns:1fr 1fr;}
+  .sidebar{width:100vw;}
+}
+@media print{.topnav,.search-bar,.sidebar-overlay,.sidebar,.go-btn,.filters,.tips-grid{display:none!important;}.main-area{padding:0;}.rcard{break-inside:avoid;}}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="logo"><span>COR</span> Faturamento</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('search')"><span class="tab-icon">🔍</span>Buscar</button>
+    <button class="nav-tab" onclick="showPage('calendar')"><span class="tab-icon">📅</span>Calendário<span class="badge" id="calBadge"></span></button>
+  </div>
+</div>
+
+<!-- ===== SEARCH PAGE ===== -->
+<div class="page active" id="page-search">
+  <div class="search-bar">
+    <div class="search-bar-inner">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="si" placeholder="O que foi feito? Ex: catarata, OCT, pterígio, pressão do olho..." autofocus>
+      <div class="filters" id="filters"></div>
+    </div>
+  </div>
+  <div class="main-area">
+    <div class="tips-grid" id="tips">
+      <div class="tip-c"><div class="tl">💡 Como usar</div><strong>Digite qualquer palavra</strong> — nome do exame, cirurgia, problema do paciente, ou termo popular</div>
+      <div class="tip-c"><div class="tl">▶️ Passo a passo</div>Clique em <strong>"Faturar"</strong> no resultado e siga o checklist passo a passo</div>
+      <div class="tip-c"><div class="tl">📅 Prazos</div>Aba <strong>Calendário</strong> mostra o próximo prazo de entrega. Não perca!</div>
+      <div class="tip-c"><div class="tl">⚠️ Importante</div><strong>Confirme o código no SAW.</strong> Pode haver variações locais da Unimed PVH</div>
+    </div>
+    <div class="stats"><span>Mostrando <b id="cnt">0</b> resultados</span><span id="flbl"></span></div>
+    <div id="results"></div>
+  </div>
+</div>
+
+<!-- ===== CALENDAR PAGE ===== -->
+<div class="page" id="page-calendar">
+  <div class="cal-page">
+    <h2>📅 Calendário Unimed 2026</h2>
+    <div class="cal-sub">Prazos de entrega de faturamento — Cooperados e Clínicas — Unimed Porto Velho</div>
+    <div class="cal-alert" id="nextDeadline"></div>
+    <div id="calBody"></div>
+  </div>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sb">
+  <div class="sb-header">
+    <button class="sb-close" onclick="closeSidebar()">✕</button>
+    <div class="sb-type" id="sbType"></div>
+    <div class="sb-code" id="sbCode"></div>
+    <div class="sb-name" id="sbName"></div>
+    <div class="sb-guia" id="sbGuia"></div>
+    <button class="copy-code-btn" id="sbCopy" onclick="copySbCode()">📋 Copiar código</button>
+    <div class="sb-progress"><div class="sb-pbar"><div class="sb-pbar-fill" id="sbPbar"></div></div><span class="sb-pct" id="sbPct">0%</span></div>
+  </div>
+  <div class="sb-body" id="sbBody"></div>
+</div>
+
+<script>
+// ===== DATA =====
+const DATA=[
+{code:"10101012",name:"Consulta em consultório",type:"consulta",guia:"Consulta Eletiva",auth:"NÃO",bi:"",obs:"Código PRINCIPAL. Inclui: anamnese, refração, acuidade visual, fundoscopia, biomicroscopia",kw:"consulta consultório médico oftalmologista atendimento paciente olho vista visão exame rotina óculos grau receita"},
+{code:"10101020",name:"Consulta em pronto socorro",type:"consulta",guia:"Consulta Eletiva",auth:"NÃO",bi:"",obs:"Atendimentos de urgência e emergência",kw:"pronto socorro urgência emergência"},
+{code:"10102019",name:"Visita hospitalar (paciente internado)",type:"consulta",guia:"Consulta Eletiva",auth:"NÃO",bi:"",obs:"Acompanhamento de paciente internado",kw:"hospital internado visita leito internação"},
+{code:"10106154",name:"Atendimento oftalmológico em crianças pré-verbais (<4 anos)",type:"consulta",guia:"Consulta Eletiva",auth:"NÃO",bi:"",obs:"Crianças <4 anos ou com déficit intelectual. Valor maior que consulta padrão",kw:"criança bebê infantil pediátrico pré-verbal autismo"},
+{code:"40201058",name:"Campimetria computadorizada",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM (2 olhos)",obs:"Campo visual automatizado. Muito usado em glaucoma",kw:"campimetria campo visual computadorizada humphrey glaucoma periférica pontos"},
+{code:"40201066",name:"Campimetria manual (Goldmann)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Campo visual manual. Casos específicos",kw:"campimetria manual goldmann campo visual"},
+{code:"40201074",name:"Curva tensional diurna",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Múltiplas medições de pressão ao longo do dia. Glaucoma",kw:"curva tensional pressão diurna glaucoma PIO variação"},
+{code:"40201090",name:"Gonioscopia",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Ângulo da câmara anterior. Glaucoma",kw:"gonioscopia ângulo câmara anterior glaucoma aberto fechado"},
+{code:"40201147",name:"Topografia de córnea",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Mapa da curvatura da córnea. Ceratocone, pré-refrativa",kw:"topografia córnea ceratoscopia curvatura ceratocone lente contato mapa"},
+{code:"40201155",name:"Paquimetria ultrassônica",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Espessura da córnea. Glaucoma, pré-refrativa",kw:"paquimetria espessura córnea glaucoma fina grossa"},
+{code:"40201171",name:"Microscopia especular de córnea",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Contagem de células endoteliais. ESSENCIAL pré-catarata",kw:"microscopia especular endotélio células córnea contagem pré-operatório catarata"},
+{code:"40201163",name:"Biometria ultrassônica",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Cálculo de LIO. Pré-catarata",kw:"biometria ultrassônica lente intraocular LIO catarata cálculo comprimento axial"},
+{code:"40201040",name:"Biometria óptica (IOLMaster/Lenstar)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Biometria sem contato. Mais precisa. Pré-catarata",kw:"biometria óptica IOLMaster Lenstar sem contato LIO catarata"},
+{code:"40201082",name:"Biomicroscopia de fundo (com lente)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Exame de fundo com lente especial",kw:"biomicroscopia fundo lente contato volk retina vítreo mácula"},
+{code:"40201180",name:"Ultrassonografia ocular (modo B)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"US ocular. Quando não visualiza fundo",kw:"ultrassonografia ecografia ultrassom modo B descolamento hemorragia vítrea tumor"},
+{code:"40201031",name:"Aberrometria",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Aberrações ópticas. Pré-cirurgia refrativa",kw:"aberrometria wavefront aberração óptica refrativa LASIK"},
+{code:"40201104",name:"Mapeamento de retina",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Exame COMPLETO da retina com midríase. Diferente da fundoscopia da consulta",kw:"mapeamento retina fundo olho oftalmoscopia indireta midríase dilatação periferia descolamento"},
+{code:"40201112",name:"Retinografia (colorida/monocromática)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Foto do fundo de olho. Documentação",kw:"retinografia foto fundo olho fotografia documentação colorida"},
+{code:"40201120",name:"Angiofluoresceinografia (retinografia fluorescente)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Angiografia com contraste. Retinopatia diabética, DMRI, edema macular",kw:"angiografia fluorescente fluoresceína contraste vascular retinopatia diabética DMRI edema macular"},
+{code:"40201139",name:"OCT — Tomografia de coerência óptica",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"EXAME MAIS USADO. Retina e/ou nervo óptico. DMRI, edema, glaucoma, membrana",kw:"OCT tomografia coerência óptica retina nervo óptico mácula DMRI edema glaucoma membrana buraco macular fibra nervosa"},
+{code:"40201200",name:"PAM — Potencial de acuidade visual",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Previsão de visão pós-catarata",kw:"PAM potencial acuidade visual previsão resultado catarata"},
+{code:"40201210",name:"Eletrorretinografia (ERG)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Avaliação eletrofisiológica da retina",kw:"ERG eletrorretinografia eletrofisiologia retina distrofia retinose pigmentar"},
+{code:"40201228",name:"Potencial visual evocado (PVE)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Via óptica até o cérebro. Neuropatia óptica",kw:"PVE potencial visual evocado nervo óptico neuropatia"},
+{code:"41301200",name:"Teste ortóptico (motilidade ocular)",type:"sadt",guia:"SP/SADT",auth:"SIM",bi:"N/A",obs:"Teste completo. NÃO incluso na consulta. Estrabismo",kw:"ortóptico motilidade estrabismo vesgo binocular diplopia visão dupla olho torto"},
+{code:"40201198",name:"Tonometria",type:"sadt",guia:"SP/SADT",auth:"DEPENDE",bi:"SIM",obs:"Pressão intraocular. Pode estar inclusa na consulta conforme contrato",kw:"tonometria pressão olho PIO pressão intraocular glaucoma sopro"},
+{code:"30202098",name:"Fotocoagulação a laser (por sessão)",type:"laser",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Laser retina. Retinopatia diabética, rasgadura",kw:"fotocoagulação laser retina retinopatia diabética rasgo rasgadura sessão argônio"},
+{code:"30202101",name:"Capsulotomia a YAG laser",type:"laser",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Cápsula opaca pós-catarata. MUITO COMUM",kw:"YAG laser capsulotomia cápsula posterior opacidade pós-catarata embaçado após cirurgia catarata"},
+{code:"30202110",name:"Iridotomia a laser",type:"laser",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Prevenção/tratamento de glaucoma de ângulo fechado",kw:"iridotomia iridectomia laser íris glaucoma agudo ângulo fechado estreito"},
+{code:"30202128",name:"Trabeculoplastia a laser (SLT/ALT)",type:"laser",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Glaucoma de ângulo aberto. Reduz pressão sem cirurgia",kw:"trabeculoplastia SLT ALT laser glaucoma ângulo aberto pressão"},
+{code:"30202136",name:"Panfotocoagulação a laser",type:"laser",guia:"SP/SADT",auth:"SIM",bi:"SIM",obs:"Laser extenso. Retinopatia diabética proliferativa",kw:"panfotocoagulação laser retina retinopatia diabética proliferativa neovasos"},
+{code:"30202020",name:"Facoemulsificação com implante de LIO",type:"cirurgia",guia:"Honorário Individual",auth:"SIM — OBRIGATÓRIO",bi:"SIM (separado)",obs:"⭐ CIRURGIA MAIS COMUM. Catarata por ultrassom + lente",kw:"facoemulsificação faco catarata lente intraocular LIO implante cristalino cirurgia embaçada",p:1},
+{code:"30202012",name:"Facectomia extracapsular sem implante",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Catarata manual antiga",kw:"facectomia extracapsular catarata sem lente manual"},
+{code:"30202039",name:"Facectomia extracapsular com LIO",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Catarata manual com lente",kw:"facectomia extracapsular LIO lente catarata manual implante"},
+{code:"30202071",name:"Implante secundário de LIO",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Lente em olho sem LIO prévio",kw:"implante secundário LIO lente afácico"},
+{code:"30202055",name:"Remoção/troca de LIO",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Troca da lente intraocular",kw:"remoção troca LIO lente reimplante"},
+{code:"30201012",name:"Vitrectomia anterior",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Remoção de vítreo no segmento anterior",kw:"vitrectomia anterior vítreo"},
+{code:"30201039",name:"Vitrectomia via pars plana (VVPP)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Cirurgia complexa de retina. Dr. Hiran",kw:"vitrectomia pars plana VVPP retina descolamento hemorragia vítrea membrana Hiran"},
+{code:"30201047",name:"Retinopexia com introflexão escleral",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Descolamento de retina — cinta escleral",kw:"retinopexia introflexão escleral scleral buckle descolamento retina"},
+{code:"30201055",name:"Retinopexia pneumática",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Descolamento de retina — gás",kw:"retinopexia pneumática gás descolamento retina"},
+{code:"30201080",name:"Injeção intravítrea (anti-VEGF/corticoide)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Avastin, Lucentis, Eylia, Ozurdex. DMRI, edema macular diabético",kw:"injeção intravítrea anti-VEGF Avastin Lucentis Eylia bevacizumabe aflibercepte Ozurdex DMRI edema macular diabético trombose"},
+{code:"30206017",name:"Trabeculectomia (cirurgia filtrante)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Anti-glaucomatosa clássica",kw:"trabeculectomia filtrante glaucoma fístula drenagem pressão"},
+{code:"30206025",name:"Implante de tubo/válvula (Ahmed, Baerveldt)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Glaucoma refratário. Precisa OPME",kw:"tubo válvula implante Ahmed Baerveldt glaucoma refratário dispositivo"},
+{code:"30206033",name:"Ciclofotocoagulação",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Glaucoma avançado",kw:"ciclodestruição ciclofotocoagulação corpo ciliar glaucoma avançado"},
+{code:"30204015",name:"Transplante de córnea penetrante",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Transplante total. Banco de olhos",kw:"transplante córnea ceratoplastia penetrante doador"},
+{code:"30204023",name:"Transplante lamelar (DALK/DSAEK/DMEK)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Transplante parcial — só a camada doente",kw:"transplante lamelar DALK DSAEK DMEK parcial"},
+{code:"30203019",name:"Cirurgia de pterígio",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"⭐ Remoção de pterígio. Com/sem enxerto conjuntival. Muito comum em RO",kw:"pterígio pele olho carne crescimento membrana remoção enxerto",p:2},
+{code:"30204031",name:"Crosslinking de córnea",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Ceratocone progressivo. Riboflavina + UV",kw:"crosslinking CXL córnea ceratocone riboflavina UV"},
+{code:"30301017",name:"Cirurgia de estrabismo (1 músculo)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"",obs:"Por músculo operado",kw:"estrabismo vesgo olho torto músculo correção desvio"},
+{code:"30301025",name:"Cirurgia de estrabismo (2 músculos)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"",obs:"Dois músculos mesmo ato",kw:"estrabismo dois músculos"},
+{code:"30302013",name:"Blefaroplastia funcional",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"⭐ Dermatocálase/ptose. Documentar funcionalidade",kw:"blefaroplastia pálpebra pele excesso dermatocálase funcional",p:3},
+{code:"30302039",name:"Exérese de calázio/cisto",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"",obs:"⭐ Remoção de calázio na pálpebra",kw:"calázio cisto pálpebra bolinha caroço nódulo remoção",p:4},
+{code:"30302047",name:"Correção de ptose palpebral",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"Pálpebra caída. Documentar campo visual",kw:"ptose pálpebra caída levantador"},
+{code:"30303010",name:"Dacriocistorrinostomia (DCR)",type:"cirurgia",guia:"Honorário Individual",auth:"SIM",bi:"SIM",obs:"⭐ Desobstrução via lacrimal. Olho que lacrimeja",kw:"dacriocistorrinostomia DCR via lacrimal canal lacrimejamento epífora obstrução entupido",p:5},
+// CID-10
+{code:"H25.9",name:"Catarata senil",type:"cid",guia:"—",auth:"—",bi:"",obs:"Código genérico de catarata por idade",kw:"catarata senil idoso"},
+{code:"H26.4",name:"Catarata secundária",type:"cid",guia:"—",auth:"—",bi:"",obs:"Opacidade capsular pós-cirurgia → indica YAG laser",kw:"catarata secundária cápsula YAG pós-cirurgia"},
+{code:"H40.1",name:"Glaucoma primário de ângulo aberto",type:"cid",guia:"—",auth:"—",bi:"",obs:"Tipo mais comum de glaucoma",kw:"glaucoma ângulo aberto GPAA primário crônico pressão"},
+{code:"H40.2",name:"Glaucoma de ângulo fechado",type:"cid",guia:"—",auth:"—",bi:"",obs:"Agudo ou crônico",kw:"glaucoma ângulo fechado estreito agudo crise"},
+{code:"H40.0",name:"Suspeita de glaucoma",type:"cid",guia:"—",auth:"—",bi:"",obs:"Pressão alta ou escavação suspeita",kw:"suspeita glaucoma pressão escavação"},
+{code:"H33.0",name:"Descolamento de retina com ruptura",type:"cid",guia:"—",auth:"—",bi:"",obs:"Descolamento regmatogênico — urgência",kw:"descolamento retina ruptura rasgo urgência"},
+{code:"H35.3",name:"Degeneração macular (DMRI)",type:"cid",guia:"—",auth:"—",bi:"",obs:"Seca ou úmida",kw:"DMRI degeneração macular mácula idade"},
+{code:"H36.0",name:"Retinopatia diabética",type:"cid",guia:"—",auth:"—",bi:"",obs:"Usar junto com CID do diabetes (E10-E14)",kw:"retinopatia diabética diabetes retina"},
+{code:"H11.0",name:"Pterígio",type:"cid",guia:"—",auth:"—",bi:"",obs:"Tecido sobre a córnea. Comum em Rondônia",kw:"pterígio pele olho carne crescimento sol"},
+{code:"H18.6",name:"Ceratocone",type:"cid",guia:"—",auth:"—",bi:"",obs:"Córnea cônica → crosslinking ou transplante",kw:"ceratocone cônico córnea"},
+{code:"H00.1",name:"Calázio",type:"cid",guia:"—",auth:"—",bi:"",obs:"Cisto/caroço na pálpebra",kw:"calázio cisto bolinha caroço pálpebra"},
+{code:"H02.4",name:"Ptose palpebral",type:"cid",guia:"—",auth:"—",bi:"",obs:"Pálpebra caída",kw:"ptose pálpebra caída"},
+{code:"H50.0",name:"Esotropia (estrabismo convergente)",type:"cid",guia:"—",auth:"—",bi:"",obs:"Olho desvia pra dentro",kw:"estrabismo convergente esotropia vesgo dentro"},
+{code:"H50.1",name:"Exotropia (estrabismo divergente)",type:"cid",guia:"—",auth:"—",bi:"",obs:"Olho desvia pra fora",kw:"estrabismo divergente exotropia vesgo fora"},
+{code:"H43.1",name:"Hemorragia vítrea",type:"cid",guia:"—",auth:"—",bi:"",obs:"Sangramento no vítreo. Diabetes, trauma",kw:"hemorragia vítrea sangramento sangue"},
+{code:"H34.8",name:"Oclusão venosa retiniana",type:"cid",guia:"—",auth:"—",bi:"",obs:"Trombose de veia da retina",kw:"oclusão venosa retina trombose veia"},
+{code:"H04.4",name:"Obstrução do ducto lacrimal",type:"cid",guia:"—",auth:"—",bi:"",obs:"Canal lacrimal entupido. Lacrimejamento",kw:"obstrução ducto canal lacrimal entupido lacrimejamento epífora"},
+{code:"H52.1",name:"Miopia",type:"cid",guia:"—",auth:"—",bi:"",obs:"Dificuldade pra ver de longe",kw:"miopia longe óculos grau"},
+{code:"H52.4",name:"Presbiopia (vista cansada)",type:"cid",guia:"—",auth:"—",bi:"",obs:"Perto difícil após 40 anos",kw:"presbiopia vista cansada perto leitura óculos"},
+{code:"H16.0",name:"Úlcera de córnea",type:"cid",guia:"—",auth:"—",bi:"",obs:"Infecção córnea — urgência",kw:"úlcera córnea infecção ceratite"},
+];
+
+// ===== STEP-BY-STEP TEMPLATES =====
+const STEPS={
+consulta:[
+  {s:"Pedir a <strong>carteirinha Unimed</strong> + documento com foto do paciente",d:"Anotar o número EXATAMENTE como está no cartão"},
+  {s:"Verificar <strong>ELEGIBILIDADE</strong> no SAW",d:"Digitar número do cartão → confirmar plano ativo e data OK"},
+  {s:"Se intercâmbio (cartão de outra Unimed): verificar com atenção redobrada",d:"Cartão que não começa com código da Unimed PVH"},
+  {s:"Coletar <strong>assinatura do paciente</strong> na guia física (se aplicável)"},
+  {s:"No SAW: <strong>Guias → Nova Guia de Consulta</strong>"},
+  {s:"Preencher: <strong>Carteirinha</strong> do paciente",d:"Copiar do cartão, nunca decorar"},
+  {s:"Preencher: <strong>Data do atendimento</strong>",d:"Data REAL — mesmo dia da consulta"},
+  {s:"Preencher: <strong>Código TUSS</strong>",d:"O código vai ser preenchido automaticamente conforme o procedimento"},
+  {s:"Preencher: <strong>Médico executante</strong>",d:"Dr. Ítalo (CRM 291) ou Dr. Hiran (CRM 2600)"},
+  {s:"Preencher: <strong>Tipo de consulta</strong> (1ª vez ou Retorno) e <strong>Caráter</strong> (Eletivo)"},
+  {s:"<strong>SALVAR</strong> a guia. Anotar o número gerado"},
+],
+sadt:[
+  {s:"Verificar se existe <strong>AUTORIZAÇÃO PRÉVIA</strong> da Unimed",d:"Sem senha de autorização = GLOSA certa"},
+  {s:"Conferir se a senha de autorização <strong>ainda está VÁLIDA</strong>",d:"Se venceu, pedir nova autorização ANTES de fazer o exame"},
+  {s:"Pedir a <strong>carteirinha Unimed</strong> + documento com foto"},
+  {s:"Verificar <strong>ELEGIBILIDADE</strong> no SAW"},
+  {s:"Após realizar o exame → No SAW: <strong>Guias → Nova Guia SP/SADT</strong>"},
+  {s:"Preencher: <strong>Nº da guia principal</strong> (guia de solicitação)"},
+  {s:"Preencher: <strong>Senha de autorização</strong> e <strong>data da autorização</strong>"},
+  {s:"Preencher: <strong>Data de validade da senha</strong>",d:"CONFIRMAR que o exame foi feito DENTRO desta data"},
+  {s:"Preencher: <strong>Carteirinha</strong> do paciente"},
+  {s:"Preencher: <strong>Caráter do atendimento</strong> (Eletivo ou Urgência)"},
+  {s:"Preencher: <strong>Código TUSS</strong> do exame",d:"O código vai ser preenchido automaticamente"},
+  {s:"Preencher: <strong>Quantidade</strong>",d:"1 = um olho / 2 = bilateral (confirmar)"},
+  {s:"Preencher: <strong>Profissional solicitante</strong> e <strong>executante</strong>"},
+  {s:"<strong>SALVAR</strong> a guia"},
+],
+laser:[
+  {s:"Verificar se existe <strong>AUTORIZAÇÃO PRÉVIA</strong> da Unimed",d:"Laser SEMPRE precisa de autorização"},
+  {s:"Conferir se a senha <strong>está VÁLIDA</strong> na data do procedimento"},
+  {s:"Pedir a <strong>carteirinha Unimed</strong> + documento"},
+  {s:"Verificar <strong>ELEGIBILIDADE</strong> no SAW"},
+  {s:"Após o laser → No SAW: <strong>Guias → Nova Guia SP/SADT</strong>",d:"Laser usa guia SP/SADT, NÃO honorário"},
+  {s:"Preencher: <strong>Senha de autorização</strong> + datas"},
+  {s:"Preencher: <strong>Carteirinha</strong>, <strong>código TUSS</strong>, <strong>quantidade</strong>"},
+  {s:"Preencher: <strong>Solicitante</strong> e <strong>executante</strong>"},
+  {s:"<strong>SALVAR</strong> a guia"},
+],
+cirurgia:[
+  {s:"ANTES da cirurgia: confirmar que existe <strong>AUTORIZAÇÃO PRÉVIA</strong>",d:"Anotar: nº solicitação, senha, data autorização, data validade"},
+  {s:"Confirmar que a cirurgia será realizada <strong>DENTRO da validade da senha</strong>"},
+  {s:"Pedir ao médico: <strong>código TUSS, equipe completa, CID-10, via de acesso, técnica</strong>",d:"Nomes + CRM + UF de TODOS da equipe (cirurgião, auxiliar, anestesista)"},
+  {s:"No SAW: <strong>Guias → Nova Guia de Honorário Individual</strong>"},
+  {s:"Preencher: <strong>Nº da guia de solicitação</strong> que autorizou a cirurgia"},
+  {s:"Preencher: <strong>Senha de autorização</strong> + datas"},
+  {s:"Preencher: <strong>Carteirinha</strong> do paciente"},
+  {s:"Preencher: <strong>Data da cirurgia</strong> (real)"},
+  {s:"Preencher: <strong>Código TUSS</strong> da cirurgia"},
+  {s:"Preencher: <strong>Via de acesso</strong> e <strong>técnica utilizada</strong>"},
+  {s:"Preencher: <strong>Equipe médica completa</strong>",d:"Cirurgião + auxiliar + anestesista — nome, CRM, UF, grau de participação"},
+  {s:"<strong>SALVAR</strong> a guia de honorário"},
+  {s:"Se houve internação: preencher <strong>Guia de Resumo de Internação</strong>",d:"Datas admissão/alta, motivo alta, CID-10, procedimentos"},
+  {s:"Se usou LIO/OPME: preencher <strong>Anexo de OPME</strong>",d:"Código do material, fabricante, registro ANVISA"},
+],
+cid:[]
+};
+
+const ALERTS={
+consulta:[{t:"danger",m:"<strong>NUNCA</strong> coloque data diferente do dia real do atendimento"},{t:"info",m:"Registre a guia <strong>NO MESMO DIA</strong> do atendimento. Acumular = risco de erro"}],
+sadt:[{t:"danger",m:"Exame sem autorização ou com senha vencida = <strong>GLOSA CERTA</strong>"},{t:"warn",m:"Se bilateral (2 olhos), a quantidade deve ser <strong>2</strong>, não 1"},{t:"info",m:"Lote de exames: tipo <strong>\"SP/SADT\"</strong>. NUNCA misture com consultas"}],
+laser:[{t:"danger",m:"Laser <strong>SEMPRE</strong> precisa de autorização prévia"},{t:"info",m:"Laser vai no lote tipo <strong>\"SP/SADT\"</strong>, NÃO em honorário"},{t:"warn",m:"Se mais de uma sessão, cada sessão = uma guia separada"}],
+cirurgia:[{t:"danger",m:"Cirurgia sem autorização prévia ou com senha vencida = <strong>GLOSA</strong>"},{t:"danger",m:"Equipe incompleta ou CRM errado = <strong>GLOSA</strong>"},{t:"warn",m:"Cirurgias geram <strong>LOTES SEPARADOS</strong>: um \"Honorário Individual\" + um \"Resumo de Internação\" (se internação)"},{t:"info",m:"Materiais/OPME usados devem ser informados no anexo específico"}],
+cid:[]
+};
+
+const LOTE_INFO={
+consulta:{tipo:"Consulta Eletiva",cor:"orange"},
+sadt:{tipo:"SP/SADT",cor:"blue"},
+laser:{tipo:"SP/SADT",cor:"blue"},
+cirurgia:{tipo:"Honorário Individual (+ Resumo de Internação se internação)",cor:"red"},
+cid:{tipo:"—",cor:"green"}
+};
+
+// ===== CALENDAR DATA =====
+const CAL=[
+{m:"Janeiro",rows:[["22-23/12/2025","18/12 a 21/12/2025"],["02/01/2026","22/12 a 31/12/2025"],["07-08/01/2026","02/01 a 06/01/2026"],["14-15/01/2026","07/01 a 13/01/2026"]]},
+{m:"Fevereiro",rows:[["21-22/01/2026","14/01 a 20/01/2026"],["28-29/01/2026","21/01 a 27/01/2026"],["04-05/02/2026","28/01 a 03/02/2026"],["11-12/02/2026","04/02 a 10/02/2026"]]},
+{m:"Março",rows:[["19-20/02/2026","11/02 a 18/02/2026"],["25-26/02/2026","19/02 a 24/02/2026"],["04-05/03/2026","25/02 a 03/03/2026"],["11-12/03/2026","04/03 a 10/03/2026"]]},
+{m:"Abril",rows:[["18-19/03/2026","11/03 a 17/03/2026"],["25-26/03/2026","18/03 a 24/03/2026"],["30-31/03/2026","25/03 a 27/03/2026"],["08-09/04/2026","30/03 a 07/04/2026"]]},
+{m:"Maio",rows:[["15-16/04/2026","08/04 a 14/04/2026"],["22-23/04/2026","17/04 a 20/04/2026"],["29-30/04/2026","22/04 a 28/04/2026"],["06-07/05/2026","29/04 a 05/05/2026"]]},
+{m:"Junho",rows:[["13-14/05/2026","06/05 a 12/05/2026"],["20-21/05/2026","13/05 a 19/05/2026"],["27-28/05/2026","20/05 a 26/05/2026"],["02-03/06/2026","27/05 a 01/06/2026"],["10-11/06/2026","02/06 a 09/06/2026"]]},
+{m:"Julho",rows:[["17-18/06/2026","10/06 a 16/06/2026"],["24-25/06/2026","17/06 a 23/06/2026"],["01-02/07/2026","24/06 a 30/06/2026"],["08-09/07/2026","01/07 a 07/07/2026"]]},
+{m:"Agosto",rows:[["15-16/07/2026","08/07 a 14/07/2026"],["23-24/07/2026","15/07 a 22/07/2026"],["29-30/07/2026","23/07 a 29/07/2026"],["05-06/08/2026","29/07 a 04/08/2026"],["12-13/08/2026","05/08 a 11/08/2026"]]},
+{m:"Setembro",rows:[["19-20/08/2026","12/08 a 18/08/2026"],["26-27/08/2026","19/08 a 25/08/2026"],["02-03/09/2026","26/08 a 01/09/2026"],["09-10/09/2026","02/09 a 08/09/2026"]]},
+{m:"Outubro",rows:[["16-17/09/2026","09/09 a 15/09/2026"],["23-24/09/2026","16/09 a 22/09/2026"],["30/09-01/10/2026","23/09 a 29/09/2026"],["07-08/10/2026","30/09 a 06/10/2026"]]},
+{m:"Novembro",rows:[["14-15/10/2026","07/10 a 13/10/2026"],["21-22/10/2026","14/10 a 20/10/2026"],["28-29/10/2026","21/10 a 27/10/2026"],["04-05/11/2026","28/10 a 03/11/2026"],["11-12/11/2026","04/11 a 10/11/2026"]]},
+{m:"Dezembro",rows:[["18-19/11/2026","11/11 a 17/11/2026"],["25-26/11/2026","18/11 a 24/11/2026"],["02-03/12/2026","25/11 a 01/12/2026"],["09-10/12/2026","02/12 a 08/12/2026"]]}
+];
+
+// Parse a delivery date string to find the latest date in it
+function parseDeliveryDate(str){
+  const matches=str.match(/(\d{2})\/(\d{2})\/(\d{4})/g);
+  if(!matches)return null;
+  let latest=null;
+  matches.forEach(m=>{const[d,mo,y]=m.split('/');const dt=new Date(+y,+mo-1,+d);if(!latest||dt>latest)latest=dt;});
+  return latest;
+}
+
+// ===== RENDER ENGINE =====
+let filter='all';
+let checkedSteps={};
+let currentSbItem=null;
+
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+
+function setF(f){
+  filter=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  render();
+}
+
+function render(){
+  const q=norm(document.getElementById('si').value.trim());
+  const ws=q.split(/\s+/).filter(w=>w.length>0);
+  let f=DATA;
+  if(filter!=='all')f=f.filter(d=>d.type===filter);
+  f.sort((a,b)=>(a.p||999)-(b.p||999));
+  if(ws.length>0){
+    f=f.filter(d=>{const t=norm(`${d.code} ${d.name} ${d.obs} ${d.kw}`);return ws.every(w=>t.includes(w));});
+    document.getElementById('tips').style.display='none';
+  }else{document.getElementById('tips').style.display='';}
+  document.getElementById('cnt').textContent=f.length;
+  const fl={all:'Todos',consulta:'Consultas',sadt:'Exames SADT',laser:'Laser',cirurgia:'Cirurgias',cid:'CID-10'};
+  document.getElementById('flbl').textContent=fl[filter];
+  const c=document.getElementById('results');
+  if(!f.length){c.innerHTML='<div class="empty"><div class="icon">🔍</div><h3>Nenhum resultado</h3><p>Tente: catarata, pressão olho, OCT, pterígio, vesgo, laser</p></div>';return;}
+  const tl={consulta:'CONSULTA',sadt:'EXAME',laser:'LASER',cirurgia:'CIRURGIA',cid:'CID-10'};
+  c.innerHTML=f.map(d=>{
+    let nm=d.name,ob=d.obs;
+    if(ws.length>0)ws.forEach(w=>{const r=new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`,'gi');nm=nm.replace(r,'<mark>$1</mark>');ob=ob.replace(r,'<mark>$1</mark>');});
+    const tags=[];
+    if(d.auth&&d.auth!=='—'){const y=d.auth.toUpperCase().includes('SIM');tags.push(`<span class="rtag ${y?'ay':'an'}">Autoriz.: ${d.auth}</span>`);}
+    if(d.guia&&d.guia!=='—')tags.push(`<span class="rtag gu">Guia: ${d.guia}</span>`);
+    if(d.bi)tags.push(`<span class="rtag bi">${d.bi}</span>`);
+    if(d.p)tags.unshift(`<span class="rtag" style="background:#fff8e1;color:#e65100;font-weight:700">⭐ MAIS USADO</span>`);
+    const canFaturar=d.type!=='cid';
+    return`<div class="rcard" id="card-${d.code}"><div class="tbadge ${d.type}">${tl[d.type]}</div><div class="rcontent"><div class="code ${d.type}">${d.code}</div><h3>${nm}</h3><div class="obs">${ob}</div><div class="rtags">${tags.join('')}</div></div>${canFaturar?`<button class="go-btn" onclick="openSidebar('${d.code}')">▶ Faturar</button>`:''}</div>`;
+  }).join('');
+}
+
+// ===== SIDEBAR =====
+function openSidebar(code){
+  const d=DATA.find(x=>x.code===code);
+  if(!d)return;
+  currentSbItem=d;
+  const tl={consulta:'CONSULTA',sadt:'EXAME SADT',laser:'PROCEDIMENTO LASER',cirurgia:'CIRURGIA',cid:'DIAGNÓSTICO'};
+  const colors={consulta:'var(--orange)',sadt:'var(--blue)',laser:'var(--purple)',cirurgia:'var(--red)',cid:'var(--green)'};
+  document.getElementById('sbType').textContent=tl[d.type];
+  document.getElementById('sbType').style.color=colors[d.type];
+  document.getElementById('sbCode').textContent=d.code;
+  document.getElementById('sbCode').style.color=colors[d.type];
+  document.getElementById('sbName').textContent=d.name;
+  document.getElementById('sbGuia').innerHTML=`Guia: <strong>${d.guia}</strong> · Lote: <strong>${LOTE_INFO[d.type].tipo}</strong>`;
+  
+  // Init checked state
+  if(!checkedSteps[code])checkedSteps[code]=[];
+  
+  const steps=STEPS[d.type]||[];
+  const alerts=ALERTS[d.type]||[];
+  
+  let html='';
+  
+  // Alerts
+  if(alerts.length){
+    html+=alerts.map(a=>`<div class="sb-alert ${a.t}">${a.m}</div>`).join('');
+  }
+  
+  // Steps
+  if(steps.length){
+    html+=`<div class="sb-section"><h4 class="${LOTE_INFO[d.type].cor}">Passo a passo — ${tl[d.type]}</h4>`;
+    html+=steps.map((s,i)=>{
+      const done=checkedSteps[code].includes(i);
+      return`<div class="check-item ${done?'done':''}" onclick="toggleCheck('${code}',${i})"><div class="check-box">${done?'✓':''}</div><div class="check-text">${s.s}${s.d?`<span class="detail">${s.d}</span>`:''}</div></div>`;
+    }).join('');
+    html+='</div>';
+  }
+  
+  // Lote reminder
+  if(d.type!=='cid'){
+    html+=`<div class="sb-section"><h4 class="green">Quando montar o lote</h4>`;
+    html+=`<div class="sb-alert info">No dia do prazo do calendário → <strong>Faturamento → Novo Lote de Cobrança</strong> → Tipo: <strong>"${LOTE_INFO[d.type].tipo}"</strong> → Selecionar todas as guias do período → Revisar → Enviar</div>`;
+    html+=`<div class="sb-alert warn">Máximo <strong>100 guias</strong> por lote. Se tiver mais, crie lotes adicionais</div>`;
+    html+=`</div>`;
+  }
+  
+  // Contact
+  html+=`<div class="sb-section"><h4 class="green">Dúvida? Contate</h4>`;
+  html+=`<div style="font-size:13px;line-height:1.8">Coord. TISS Unimed: <strong>(69) 3217-2054</strong><br>Email: <strong>coordenacaotiss@unimedrondonia.com.br</strong><br>Mariana (financeiro): <strong>(69) 99206-0832</strong></div></div>`;
+  
+  document.getElementById('sbBody').innerHTML=html;
+  updateProgress(code);
+  
+  document.getElementById('sbOverlay').classList.add('open');
+  document.getElementById('sb').classList.add('open');
+}
+
+function closeSidebar(){
+  document.getElementById('sbOverlay').classList.remove('open');
+  document.getElementById('sb').classList.remove('open');
+}
+
+function toggleCheck(code,idx){
+  if(!checkedSteps[code])checkedSteps[code]=[];
+  const i=checkedSteps[code].indexOf(idx);
+  if(i===-1)checkedSteps[code].push(idx);
+  else checkedSteps[code].splice(i,1);
+  // Re-render sidebar
+  openSidebar(code);
+}
+
+function updateProgress(code){
+  const d=DATA.find(x=>x.code===code);
+  if(!d)return;
+  const total=(STEPS[d.type]||[]).length;
+  const done=(checkedSteps[code]||[]).length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('sbPbar').style.width=pct+'%';
+  document.getElementById('sbPct').textContent=pct+'%';
+}
+
+function copySbCode(){
+  if(!currentSbItem)return;
+  const btn=document.getElementById('sbCopy');
+  navigator.clipboard.writeText(currentSbItem.code).catch(()=>{});
+  btn.textContent='✓ Copiado!';
+  btn.classList.add('copied');
+  setTimeout(()=>{btn.textContent='📋 Copiar código';btn.classList.remove('copied');},1500);
+}
+
+// ===== PAGES =====
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>{if(t.textContent.toLowerCase().includes(p==='search'?'buscar':'calendário'))t.classList.add('active');});
+}
+
+// ===== CALENDAR RENDER =====
+function renderCalendar(){
+  const today=new Date();
+  today.setHours(0,0,0,0);
+  let nextD=null,nextRow=null;
+  
+  // Find next deadline
+  for(const mo of CAL){
+    for(const row of mo.rows){
+      const dt=parseDeliveryDate(row[0]);
+      if(dt&&dt>=today&&(!nextD||dt<nextD)){nextD=dt;nextRow=row;}
+    }
+  }
+  
+  if(nextRow){
+    const opts={weekday:'long',day:'numeric',month:'long',year:'numeric'};
+    document.getElementById('nextDeadline').innerHTML=`⚠️ PRÓXIMO PRAZO: <span class="date">${nextRow[0]}</span><br>Período: ${nextRow[1]}`;
+    // Days until
+    const diff=Math.ceil((nextD-today)/(1000*60*60*24));
+    if(diff<=3)document.getElementById('calBadge').textContent=diff+'d';
+  }
+  
+  let html='';
+  CAL.forEach(mo=>{
+    html+=`<div class="cal-month"><div class="cal-month-name">${mo.m.toUpperCase()}</div><table class="cal-table"><tr><th style="width:45%">Data da Entrega</th><th style="width:55%">Período Correspondente</th></tr>`;
+    mo.rows.forEach(r=>{
+      const dt=parseDeliveryDate(r[0]);
+      let cls='';
+      if(nextRow&&r[0]===nextRow[0])cls='next';
+      else if(dt&&dt<today)cls='past';
+      html+=`<tr class="${cls}"><td>${r[0]}</td><td>${r[1]}</td></tr>`;
+    });
+    html+=`</table></div>`;
+  });
+  document.getElementById('calBody').innerHTML=html;
+}
+
+// ===== INIT =====
+document.getElementById('si').addEventListener('input',render);
+
+// Build filter buttons
+const fdata=[['all','Todos'],['consulta','Consultas'],['sadt','Exames'],['laser','Laser'],['cirurgia','Cirurgias'],['cid','CID-10']];
+document.getElementById('filters').innerHTML=fdata.map(([f,l])=>`<button class="fbtn ${f==='all'?'on':''}" data-f="${f}" onclick="setF('${f}')">${l}</button>`).join('');
+
+render();
+renderCalendar();
+</script>
+</body>
+</html>
